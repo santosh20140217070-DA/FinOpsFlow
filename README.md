@@ -19,3 +19,12 @@
 - **Data Processing:** `pandas`, `pyarrow`
 - **Analytical Engine:** `DuckDB`
 - **Data Standard:** FinOps FOCUS Schema
+
+## Running Locally
+
+1. Install dependencies: `pip install -r requirements.txt`
+2. Run the pipeline scripts sequentially from `D:\FinOpsFlow`:
+   - `python scripts/01_generate_mock_data.py`
+   - `python scripts/02_ingest_to_parquet_and_duckdb.py`
+   - `python scripts/03_focus_normalization.py`
+   - `python scripts/04_finops_kpis_and_anomalies.py`
