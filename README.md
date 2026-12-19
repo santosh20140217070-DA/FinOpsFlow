@@ -28,3 +28,32 @@
    - `python scripts/02_ingest_to_parquet_and_duckdb.py`
    - `python scripts/03_focus_normalization.py`
    - `python scripts/04_finops_kpis_and_anomalies.py`
+
+## Project Structure
+
+```text
+FinOpsFlow/
+├── scripts/
+│   ├── 01_generate_mock_data.py
+│   ├── 02_ingest_to_parquet_and_duckdb.py
+│   ├── 03_focus_normalization.py
+│   └── 04_finops_kpis_and_anomalies.py
+├── data_raw/            # Local AWS & Azure raw billing datasets (gitignored)
+├── data_parquet/        # Local Parquet storage layer (gitignored)
+├── finopsflow.duckdb    # Local DuckDB database (gitignored)
+├── DATA_DICTIONARY.md
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## Documentation
+
+- See [`DATA_DICTIONARY.md`](./DATA_DICTIONARY.md) for details on the AWS and Azure raw billing layer, Parquet storage, DuckDB analytical tables, normalized FOCUS dimensions, and KPI outputs.
+
+## Summary & FinOps Focus Areas
+
+- **Multi-Cloud Normalization:** Combines separate AWS and Azure billing schemas into a single FOCUS-aligned analytical structure.
+- **Columnar Storage & Local Analytics:** Uses Parquet and DuckDB for fast local querying without external cloud warehouse overhead.
+- **Unit Economics & Cost Governance:** Tracks spend trends, unit-cost metrics, rolling baselines, and unusual spend spikes across services.
+- **Reproducible Setup:** Core logic, dependency pins, and documentation are structured so the pipeline can be executed sequentially from a local Python environment.
