@@ -1,3 +1,14 @@
+﻿"""
+01_generate_mock_data.py
+
+Generates synthetic raw multi-cloud billing datasets for AWS and Azure inside
+the local `data_raw/` directory for the FinOpsFlow pipeline.
+
+Key responsibilities:
+- Simulates daily multi-service cloud usage and spend records for AWS and Azure.
+- Preserves provider-specific billing schemas for downstream FOCUS normalization.
+- Injects controlled spend spikes to validate downstream anomaly detection rules.
+"""
 import os
 import time
 import numpy as np
