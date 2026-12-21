@@ -1,3 +1,14 @@
+﻿"""
+02_ingest_to_parquet_and_duckdb.py
+
+Ingests raw AWS and Azure billing datasets from `data_raw/` into columnar
+Parquet files under `data_parquet/` and loads them into `finopsflow.duckdb`.
+
+Key responsibilities:
+- Converts raw multi-cloud billing exports into compressed Parquet storage.
+- Creates or replaces raw analytical tables in the local DuckDB database.
+- Prepares structured tables for downstream FOCUS schema normalization.
+"""
 import os
 import time
 import duckdb
