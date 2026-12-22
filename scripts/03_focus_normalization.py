@@ -1,3 +1,14 @@
+﻿"""
+03_focus_normalization.py
+
+Normalizes ingested AWS and Azure billing tables in `finopsflow.duckdb` into a
+unified FinOps Open Cost and Usage Specification (FOCUS) analytical schema.
+
+Key responsibilities:
+- Maps provider-specific AWS and Azure billing fields to standard FOCUS columns.
+- Standardizes ProviderName, BilledCost, EffectiveCost, ServiceCategory, ChargeCategory, and ResourceId.
+- Produces a unified multi-cloud table for downstream KPI and anomaly analysis.
+"""
 import time
 import duckdb
 
