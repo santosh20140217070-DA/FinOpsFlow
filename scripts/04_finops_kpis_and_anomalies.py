@@ -1,3 +1,14 @@
+﻿"""
+04_finops_kpis_and_anomalies.py
+
+Calculates FinOps unit-economics KPIs and detects unusual cloud spend spikes
+from the normalized FOCUS table in `finopsflow.duckdb`.
+
+Key responsibilities:
+- Aggregates daily and service-level billed and effective cloud spend across providers.
+- Computes unit-cost efficiency metrics and rolling spend baselines.
+- Flags statistically significant spend spikes as anomalies for cost governance.
+"""
 import time
 import duckdb
 
