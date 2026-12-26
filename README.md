@@ -57,3 +57,27 @@ FinOpsFlow/
 - **Columnar Storage & Local Analytics:** Uses Parquet and DuckDB for fast local querying without external cloud warehouse overhead.
 - **Unit Economics & Cost Governance:** Tracks spend trends, unit-cost metrics, rolling baselines, and unusual spend spikes across services.
 - **Reproducible Setup:** Core logic, dependency pins, and documentation are structured so the pipeline can be executed sequentially from a local Python environment.
+
+## SQL Validation & KPI Queries
+
+Standalone read-only SQL files validate pipeline integrity and support analytical reporting against `finopsflow.duckdb` without modifying any Python script logic:
+
+* `finops_checks.sql`: Runs 7 data-quality and reconciliation checks covering table row counts, null checks across all 11 `focus_billing` columns, raw-to-FOCUS row and spend reconciliation (`raw_aws_cur` and `raw_azure_billing` vs. `focus_billing`), negative/zero cost sanity, date coverage, business-unit totals, and anomaly summary stats.
+* `finops_kpi_queries.sql`: Runs 7 analytical queries covering provider spend share, business-unit AWS vs. Azure splits, service-category unit economics, top 10 cloud services, monthly spend trends, top 10 surges vs. the 7-day rolling baseline, and detailed excess-spend reporting for flagged anomalies.
+
+### Running the SQL Files (Read-Only)
+
+Execute either file locally via Python and DuckDB:
+
+```bash
+python -c "import duckdb; con = duckdb.connect('finopsflow.duckdb', read_only=True); stmts = [s.strip() for s in open('finops_checks.sql', encoding='utf-8').read().split(';') if any(l.strip() and not l.strip().startswith('--') for l in s.splitlines())]; [print(f'\n--- Check {i+1} ---\n' + str(con.execute(s).fetchall())) for i, s in enumerate(stmts)]"
+python -c "import duckdb; con = duckdb.connect('finopsflow.duckdb', read_only=True); stmts = [s.strip() for s in open('finops_kpi_queries.sql', encoding='utf-8').read().split(';') if any(l.strip() and not l.strip().startswith('--') for l in s.splitlines())]; [print(f'\n--- Query {i+1} ---\n' + str(con.execute(s).fetchall())) for i, s in enumerate(stmts)]"
+```
+
+### Verified Baseline Results (2026-09-01 to 2026-11-29)
+
+* **Scale & Reconciliation:** 1,000,000 `USD` billing rows total—500,000 AWS (`$1,532,220.15`, `49.99%`) and 500,000 Azure (`$1,532,663.28`, `50.01%`)—with `0` nulls, `0` negative/zero-cost rows, and exact raw-to-FOCUS row and spend parity.
+* **Normalized Schema (`focus_billing`):** `ProviderName`, `BillingAccountId`, `ChargePeriodStart`, `ServiceName`, `ServiceCategory`, `RegionId`, `ResourceId`, `ConsumedQuantity`, `BilledCost`, `BillingCurrency`, and `BusinessUnit`.
+* **Business-Unit Spend (`kpi_bu_spend`):** `Premium-SaaS` (`$1,070,472.89`, `34.93%`), `Core-Platform` (`$921,224.10`, `30.06%`), `Data-Science` (`$614,070.77`, `20.04%`), and `Shared-Infra` (`$459,115.66`, `14.98%`). Pre-rounded unit totals sum to `$3,064,883.42` (`100.01%`) vs. the unrounded provider sum of `$3,064,883.43` (`$0.01` rounding drift).
+* **Unit Economics:** Effective cost per consumed unit sits between `$0.2488` and `$0.2513` across all 10 provider/service-category pairs, led by Compute (`AmazonEC2` `$614,967.21` and `Virtual Machines` `$614,276.90`).
+* **Flagged Anomalies (`kpi_anomalies`):** 5 spikes between `2026-09-28` and `2026-11-17` (`27.2%` to `46.0%` above the 7-day rolling baseline), totaling `$2,774.31` in excess spend—led by `Premium-SaaS / Compute` on `2026-11-17` (`$6,852.33` vs. `$4,694.66` baseline; `$2,157.67` excess).
