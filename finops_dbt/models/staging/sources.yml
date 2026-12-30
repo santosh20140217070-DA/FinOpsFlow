@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: finopsflow
+    schema: main
+    tables:
+      - name: focus_billing
+      - name: raw_dau_daily
