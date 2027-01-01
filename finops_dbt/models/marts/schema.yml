@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: mart_unit_economics
+    description: "Daily unit-economics mart (270 rows: 90 days x 3 active BUs) allocating Shared-Infra Compute, Database, and Other EffectiveCost by daily DAU share."
+    columns:
+      - name: activity_date
+        description: "Calendar date matching ChargePeriodStart."
+        data_tests:
+          - not_null
+      - name: BusinessUnit
+        description: "Active product business unit receiving direct and allocated costs."
+        data_tests:
+          - not_null
+      - name: dau_share
+        description: "Fraction of total daily platform DAU contributed by this BusinessUnit."
+        data_tests:
+          - not_null
+      - name: total_fully_loaded_cost
+        description: "Direct EffectiveCost plus DAU-allocated Shared-Infra EffectiveCost (USD)."
+        data_tests:
+          - not_null
+      - name: fully_loaded_cost_per_dau
+        description: "Total fully loaded cost divided by daily active users (USD/DAU)."
+        data_tests:
+          - not_null
+
+  - name: vw_bu_unit_economics_summary
+    description: "Dashboard-ready BU summary computing weighted cost-per-DAU ratios (SUM(cost)/SUM(DAU)) across all 90 days."
+    columns:
+      - name: BusinessUnit
+        description: "Active product business unit (unique row per BU)."
+        data_tests:
+          - unique
+          - not_null
+      - name: total_fully_loaded_cost
+        description: "90-day direct plus allocated EffectiveCost (USD)."
+        data_tests:
+          - not_null
+      - name: fully_loaded_cost_per_dau
+        description: "Weighted 90-day fully loaded cost per DAU (USD/DAU)."
+        data_tests:
+          - not_null

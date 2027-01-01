@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_focus_billing
+    description: "FOCUS-aligned billing view exposing EffectiveCost alongside BilledCost (on-demand synthetic data, so EffectiveCost = BilledCost)."
+    columns:
+      - name: ProviderName
+        description: "Cloud provider (AWS or Azure)."
+        data_tests:
+          - not_null
+      - name: ChargePeriodStart
+        description: "UTC billing usage date."
+        data_tests:
+          - not_null
+      - name: ServiceCategory
+        description: "Standardized service category (Compute, Database, Storage, Serverless, Networking)."
+        data_tests:
+          - not_null
+      - name: BilledCost
+        description: "Invoice-level billed cost in USD."
+        data_tests:
+          - not_null
+      - name: EffectiveCost
+        description: "Amortized effective cost in USD used for unit-economics allocation."
+        data_tests:
+          - not_null
+      - name: BusinessUnit
+        description: "Standardized cost-center tag."
+        data_tests:
+          - not_null
+
+  - name: stg_dau_daily
+    description: "Staging view of daily active users (DAU) for active product business units (Shared-Infra excluded intentionally)."
+    columns:
+      - name: activity_date
+        description: "Calendar date of user activity."
+        data_tests:
+          - not_null
+      - name: BusinessUnit
+        description: "Active product business unit."
+        data_tests:
+          - not_null
+      - name: daily_active_users
+        description: "Count of daily active users."
+        data_tests:
+          - not_null
